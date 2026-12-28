@@ -1,0 +1,80 @@
+name: Terraform checks
+
+on:
+  push:
+    branches:
+      - "**"
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: Format and validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.5.7
+          terraform_wrapper: false
+
+      - name: Run Terraform checks
+        id: checks
+        shell: bash
+        run: |
+          set +e
+
+          terraform fmt -check -recursive -no-color
+          fmt_status=$?
+
+          terraform init -backend=false -input=false -no-color
+          init_status=$?
+
+          if [ "$init_status" -eq 0 ]; then
+            terraform validate -no-color
+            validate_status=$?
+          else
+            validate_status=1
+          fi
+
+          {
+            echo "fmt_status=$fmt_status"
+            echo "init_status=$init_status"
+            echo "validate_status=$validate_status"
+          } >> "$GITHUB_OUTPUT"
+
+          if [ "$fmt_status" -ne 0 ] || [ "$init_status" -ne 0 ] || [ "$validate_status" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Publish results
+        if: always()
+        env:
+          FMT_STATUS: ${{ steps.checks.outputs.fmt_status }}
+          INIT_STATUS: ${{ steps.checks.outputs.init_status }}
+          VALIDATE_STATUS: ${{ steps.checks.outputs.validate_status }}
+        shell: bash
+        run: |
+          fmt_result="PASS"
+          init_result="PASS"
+          validate_result="PASS"
+
+          if [ "$FMT_STATUS" != "0" ]; then fmt_result="FAIL"; fi
+          if [ "$INIT_STATUS" != "0" ]; then init_result="FAIL"; fi
+          if [ "$INIT_STATUS" != "0" ]; then validate_result="SKIPPED (init failed)"
+          elif [ "$VALIDATE_STATUS" != "0" ]; then validate_result="FAIL"
+          fi
+
+          {
+            echo "## Terraform checks"
+            echo
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| \`terraform fmt -check -recursive\` | $fmt_result |"
+            echo "| \`terraform init -backend=false\` | $init_result |"
+            echo "| \`terraform validate\` | $validate_result |"
+          } >> "$GITHUB_STEP_SUMMARY"
