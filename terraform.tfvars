@@ -2,6 +2,10 @@ resource_groups = {
   rg_lb_test = {
     name     = "rg-lb-15-Jun-2026"
     location = "centralindia"
+    tags = {
+      env       = "test"
+      ManagedBy = "terraform"
+    }
   }
 }
 
@@ -11,6 +15,10 @@ virtual_networks = {
     resource_group_key = "rg_lb_test"
     location           = "centralindia"
     address_space      = ["10.0.0.0/16"]
+    tags = {
+      env       = "test"
+      ManagedBy = "terraform"
+    }
 
     subnets = {
       bastion = {
