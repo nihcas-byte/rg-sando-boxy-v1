@@ -1,6 +1,6 @@
 # Azure Virtual Network Terraform Project
 
-Imports and manages existing Azure networking infrastructure (resource groups, virtual networks, and subnets) using Terraform with a root (parent) module and a reusable child module driven by `for_each` maps of objects in `terraform.tfvars`.
+Imports and manages existing Azure networking infrastructure (resource groups, virtual networks, and subnets) using Terraform with a root (parent) module and a reusable child module driven by `for_each` maps of objects in `terraform.tfvars`.   
 
 ## Purpose
 
