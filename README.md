@@ -23,7 +23,7 @@ Imports and manages existing Azure networking infrastructure (resource groups, v
 ├── variables.tf                    # Input variable schemas (maps of objects)
 ├── outputs.tf                      # Root outputs (RG IDs, VNet details & subnet IDs)
 ├── providers.tf                    # AzureRM provider configuration
-├── versions.tf                     # Terraform & provider version constraints
+├── versions.tf                     # Terraform, provider constraints & azurerm remote backend
 ├── terraform.tfvars                # Environment values (git-ignored)
 ├── .terraform.lock.hcl             # Locked provider versions
 ├── .gitignore                      # Standard Terraform ignore rules
@@ -42,6 +42,15 @@ Defined in `terraform.tfvars`:
 - **Virtual network:** `vnet-lb-test` (`10.0.0.0/16`, `centralindia`)
 - **Subnets:** `AzureBastionSubnet` (`10.0.1.0/26`), `vm-subnet` (`10.0.0.0/24`), `vm-subnet-1` (`10.0.3.0/24`)
 
+## Remote Backend
+
+Terraform state is configured to use an Azure Storage (`azurerm`) remote backend in `versions.tf`:
+
+- **Resource group:** `rg-tf-backend`
+- **Storage account:** `mytfbackend01`
+- **Container:** `test-tfstate`
+- **State key:** `test.vnet-lb-test-latest.terraform.tfstate`
+
 ## Usage
 
 1. Authenticate with Azure CLI:
@@ -49,20 +58,23 @@ Defined in `terraform.tfvars`:
    az login
    az account set --subscription <SUBSCRIPTION_ID>
    ```
-2. Initialize, validate, and preview changes:
+2. Initialize (use `-migrate-state` if migrating an existing local state file to the remote backend):
    ```powershell
    terraform init
+   ```
+3. Validate and preview changes:
+   ```powershell
    terraform validate
    terraform plan
    ```
-3. Apply approved changes:
+4. Apply approved changes:
    ```powershell
    terraform apply
    ```
 
 ## Notes
 
-- `terraform.tfvars` and `*.tfstate*` files are excluded via `.gitignore`.
+- `terraform.tfvars`, `*.tfstate*`, `.vscode/`, and `aztfexport` scratch files are excluded via `.gitignore`.
 - Initial import was performed with:
   ```powershell
   aztfexport resource-group --module-path azurerm_virtual_network --append --non-interactive --plain-ui --provider-version 5.11.0 --subscription-id <SUBSCRIPTION_ID> rg-lb-15-Jun-2026

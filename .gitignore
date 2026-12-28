@@ -39,3 +39,6 @@ backups/
 *.bak
 aztfexportResourceMapping.json
 aztfexportSkippedResources.txt
+
+# Editor directories
+.vscode/
