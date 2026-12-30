@@ -36,6 +36,11 @@ variable "subnets" {
     name                            = string
     address_prefixes                = list(string)
     default_outbound_access_enabled = optional(bool, false)
+    delegations = optional(list(object({
+      name         = string
+      service_name = string
+      actions      = optional(list(string))
+    })), [])
   }))
   default = {}
 }

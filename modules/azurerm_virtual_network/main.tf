@@ -15,4 +15,15 @@ resource "azurerm_subnet" "subnet" {
   virtual_network_name            = azurerm_virtual_network.vnet.name
   address_prefixes                = each.value.address_prefixes
   default_outbound_access_enabled = each.value.default_outbound_access_enabled
+
+  dynamic "delegation" {
+    for_each = each.value.delegations
+    content {
+      name = delegation.value.name
+      service_delegation {
+        name    = delegation.value.service_name
+        actions = delegation.value.actions
+      }
+    }
+  }
 }

@@ -7,6 +7,10 @@ resource_groups = {
       ManagedBy = "terraform"
     }
   }
+  rg_dhe_2904 = {
+    name     = "rg-dhe-2904"
+    location = "centralindia"
+  }
 }
 
 virtual_networks = {
@@ -35,6 +39,36 @@ virtual_networks = {
         name                            = "vm-subnet-1"
         address_prefixes                = ["10.0.3.0/24"]
         default_outbound_access_enabled = false
+      }
+    }
+  }
+  vnet_network = {
+    name               = "vnet-network"
+    resource_group_key = "rg_dhe_2904"
+    location           = "centralindia"
+    address_space      = ["10.0.0.0/16"]
+    dns_servers        = ["10.0.0.4", "10.0.0.5"]
+    tags = {
+      environment = "test"
+    }
+
+    subnets = {
+      subnet1 = {
+        name                            = "subnet1"
+        address_prefixes                = ["10.0.1.0/24"]
+        default_outbound_access_enabled = true
+        delegations = [
+          {
+            name         = "delegation"
+            service_name = "Microsoft.Web/serverFarms"
+            actions      = ["Microsoft.Network/virtualNetworks/subnets/action"]
+          }
+        ]
+      }
+      subnet2 = {
+        name                            = "subnet2"
+        address_prefixes                = ["10.0.2.0/24"]
+        default_outbound_access_enabled = true
       }
     }
   }
